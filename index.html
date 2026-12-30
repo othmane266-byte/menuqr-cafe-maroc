@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>كافيه وسناك أطلس | Café &amp; Snack Atlas</title>
+<style>
+:root{--brand:#9a5b25;--brand-dark:#78451a;--soft:rgba(154,91,37,0.12);--bg:#f8f7f5;--card:#fff;--ink:#1f1c19;--muted:#6b645c;--line:#e8e3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#121110;--card:#1b1917;--ink:#f5f2ee;--muted:#a8a096;--line:#2d2925}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:92px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.hero{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,#2b1d14,#9a5b25);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-row{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+h1{margin:0;font-size:21px;line-height:1.2}.sub{font-size:12px;opacity:.85}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:12px}
+.pill{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;border:0;color:#fff;cursor:pointer;font-size:12px}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.cats::-webkit-scrollbar{display:none}
+.cat{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cat.on{background:var(--brand);color:#fff;border-color:transparent}
+h2{font-size:15px;margin:18px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.name{font-weight:700;font-size:14px}.fr{font-size:12px;color:var(--muted)}.desc{font-size:12px;color:var(--muted);margin:4px 0 0}
+.foot{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)}
+.price{font-weight:800;color:var(--brand);font-size:14px}
+.add{background:var(--soft);color:var(--brand);border:0;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.qty{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 6px}
+.qty button{width:26px;height:26px;border-radius:999px;border:0;font-weight:800;cursor:pointer;background:transparent;color:var(--ink)}
+.qty .plus{background:var(--brand);color:#fff}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(217,119,6,.16);color:#b45309;white-space:nowrap}
+.bar{position:fixed;bottom:14px;left:14px;right:14px;max-width:692px;margin:0 auto;background:var(--brand);color:#fff;border:0;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.22);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:86vh;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.wa{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;text-align:center;text-decoration:none;display:block}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand-row">
+        <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg></div>
+        <div><h1 id="tAr"></h1><div id="tFr" class="sub" dir="ltr"></div><div id="tSub" class="sub"></div></div>
+      </div>
+      <button class="pill" id="langBtn">AR/FR</button>
+    </div>
+    <div class="pill-row">
+      <span class="pill" id="hrs" dir="ltr"></span>
+      <button class="pill" id="wifiBtn"></button>
+      <span class="pill" id="tblPill" style="display:none;background:rgba(251,191,36,.35);font-weight:800"></span>
+    </div>
+  </header>
+  <div class="controls">
+    <input id="q" class="search" type="search" placeholder="قلّب على مشروب، طاكوس، عصير...">
+    <div id="cats" class="cats"></div>
+  </div>
+  <main id="menu"></main>
+</div>
+<button id="bar" class="bar"><span id="barCount"></span><span id="barTotal" dir="ltr"></span></button>
+<div id="modal" class="modal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong>تأكيد الطلب</strong><button id="closeM" style="border:0;background:var(--bg);width:32px;height:32px;border-radius:999px;font-size:18px;cursor:pointer;color:var(--ink)">×</button></div>
+  <div id="mList"></div>
+  <input id="mTable" class="search" placeholder="رقم الطاولة (أو اكتب: إمبورتي)">
+  <input id="mNote" class="search" placeholder="ملاحظة اختيارية...">
+  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>المجموع</span><span id="mTotal" dir="ltr" style="color:var(--brand)"></span></div>
+  <a id="waBtn" class="wa" target="_blank" rel="noopener">إرسال الطلب عبر واتساب</a>
+</div></div>
+<div id="toast" class="toast"></div>
+<script>
+const DATA={"info":{"nameAr":"كافيه وسناك أطلس","nameFr":"Café & Snack Atlas","subtitle":"الدار البيضاء • حي المعاريف","whatsapp":"212708403677","hours":"07:30 - 23:30","wifiName":"Atlas_Guest_5G","wifiPass":"atlas2026","theme":"espresso","icon":"coffee"},"categories":[{"id":"coffee","nameAr":"القهوة","nameFr":"Cafés","icon":"hot"},{"id":"juice","nameAr":"أتاي وعصائر","nameFr":"Thé & Jus","icon":"cold"},{"id":"tacos","nameAr":"طاكوس وساندويتش","nameFr":"Tacos & Sandwichs","icon":"tacos"},{"id":"pizza","nameAr":"پيتزا","nameFr":"Pizzas","icon":"pizza"},{"id":"sweet","nameAr":"فطور وحلويات","nameFr":"Petit-déj & Desserts","icon":"sweet"}],"items":[{"id":"i1","cat":"coffee","nameAr":"قهوة نص نص","nameFr":"Café Nous-Nous","desc":"إسبريسو محمّص مع حليب ساخن ورغوة خفيفة","price":14,"badge":"popular","avail":true},{"id":"i2","cat":"coffee","nameAr":"إسبريسو إيطالي","nameFr":"Espresso Italien","desc":"قهوة مركّزة بنكهة غنية وكريما ذهبية","price":12,"badge":"","avail":true},{"id":"i3","cat":"coffee","nameAr":"كابتشينو","nameFr":"Cappuccino","desc":"إسبريسو، حليب مبخّر ورشة كاكاو","price":18,"badge":"","avail":true},{"id":"i4","cat":"coffee","nameAr":"آيس لاتيه كراميل","nameFr":"Iced Latte Caramel","desc":"مشروب بارد منعش مع سيرو كراميل","price":24,"badge":"new","avail":true},{"id":"i5","cat":"juice","nameAr":"أتاي بالنعناع","nameFr":"Thé à la Menthe","desc":"براد صغير مشحر بالنعناع الطري","price":12,"badge":"popular","avail":true},{"id":"i6","cat":"juice","nameAr":"عصير أفوكا بالمكسرات","nameFr":"Jus d'Avocat Fruits Secs","desc":"أفوكا طازجة مع حليب، لوز، وتمر","price":25,"badge":"popular","avail":true},{"id":"i7","cat":"juice","nameAr":"عصير برتقال طبيعي","nameFr":"Jus d'Orange Frais","desc":"معصور فالحين بلا سكر مضاف","price":15,"badge":"","avail":true},{"id":"i8","cat":"juice","nameAr":"باناشي فواكه الموسم","nameFr":"Panaché de Saison","desc":"مزيج فواكه طبيعية منعشة","price":22,"badge":"","avail":true},{"id":"i9","cat":"tacos","nameAr":"طاكوس ميكس","nameFr":"Tacos Mixte","desc":"دجاج وكفتة، فريت، صوص فرماج منزلية وصوص ألجيريان","price":38,"badge":"popular","avail":true},{"id":"i10","cat":"tacos","nameAr":"طاكوس كرسبي حار","nameFr":"Tacos Crispy Spicy","desc":"ستريبس دجاج مقرمش، جبن شيدر، فلفل هالبينو","price":42,"badge":"spicy","avail":true},{"id":"i11","cat":"tacos","nameAr":"بانيني دجاج فرماج","nameFr":"Panini Poulet Fromage","desc":"خبز محمص، صدر دجاج متبّل، موزاريلا وأعشاب","price":28,"badge":"","avail":true},{"id":"i12","cat":"pizza","nameAr":"پيتزا مارغريتا","nameFr":"Pizza Margherita","desc":"صوص طماطم منزلية، موزاريلا، وزيتون أسود","price":35,"badge":"","avail":true},{"id":"i13","cat":"pizza","nameAr":"پيتزا رويال ميكس","nameFr":"Pizza Royale Mixte","desc":"كفتة، طون، فلفل، شامبينيون وموزاريلا مضاعفة","price":52,"badge":"popular","avail":true},{"id":"i14","cat":"sweet","nameAr":"فطور مغربي كامل","nameFr":"Petit-déj Marocain","desc":"مسمن، حرشة، زيت زيتون، عسل، جبن، أتاي وعصير برتقال","price":32,"badge":"popular","avail":true},{"id":"i15","cat":"sweet","nameAr":"كريب نوتيلا وبنان","nameFr":"Crêpe Nutella Banane","desc":"عجينة رقيقة ساخنة مع شوكولاتة وفواكه","price":26,"badge":"new","avail":true}]};
+let cat='all',lang='both',cart={};
+const tbl=new URLSearchParams(location.search).get('table')||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Number.isInteger(+n)?String(+n):(+n).toFixed(2);
+function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';setTimeout(()=>e.style.display='none',2000);}
+$('tAr').textContent=DATA.info.nameAr;$('tFr').textContent=DATA.info.nameFr||'';$('tSub').textContent=DATA.info.subtitle||'';
+$('hrs').textContent=DATA.info.hours||'';$('wifiBtn').textContent='Wi-Fi: '+(DATA.info.wifiName||'');
+if(tbl){$('tblPill').textContent='طاولة '+tbl;$('tblPill').style.display='inline-block';$('mTable').value='طاولة '+tbl;}
+$('wifiBtn').onclick=()=>{navigator.clipboard?.writeText(DATA.info.wifiPass||'');toast('تم نسخ كود Wi-Fi: '+(DATA.info.wifiPass||''));};
+$('langBtn').onclick=()=>{lang=lang==='both'?'ar':lang==='ar'?'fr':'both';$('langBtn').textContent=lang==='both'?'AR/FR':lang==='ar'?'العربية':'FR';draw();};
+$('q').oninput=draw;
+function draw(){
+  $('cats').innerHTML='<button class="cat '+(cat==='all'?'on':'')+'" data-c="all">'+(lang==='fr'?'Tout':'الكل')+'</button>'+DATA.categories.map(c=>'<button class="cat '+(cat===c.id?'on':'')+'" data-c="'+esc(c.id)+'">'+esc(lang==='fr'?(c.nameFr||c.nameAr):c.nameAr)+'</button>').join('');
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=b.dataset.c;draw();});
+  const q=$('q').value.trim().toLowerCase();
+  const cs=cat==='all'?DATA.categories:DATA.categories.filter(c=>c.id===cat);
+  let h='';
+  for(const c of cs){
+    const its=DATA.items.filter(i=>i.cat===c.id&&i.avail&&(!q||(i.nameAr+' '+i.nameFr+' '+i.desc).toLowerCase().includes(q)));
+    if(!its.length)continue;
+    h+='<h2>'+esc(lang==='fr'?(c.nameFr||c.nameAr):c.nameAr)+'</h2><div class="grid">'+its.map(i=>{
+      const qv=cart[i.id]||0;
+      const b=i.badge==='popular'?'الأكثر طلباً':i.badge==='new'?'جديد':i.badge==='spicy'?'حار':'';
+      const idA=esc(i.id);
+      return '<article class="item"><div><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><div class="name">'+esc(lang==='fr'?(i.nameFr||i.nameAr):i.nameAr)+'</div>'+(lang==='both'&&i.nameFr?'<div class="fr" dir="ltr">'+esc(i.nameFr)+'</div>':'')+'</div>'+(b?'<span class="badge">'+b+'</span>':'')+'</div>'+(i.desc?'<p class="desc">'+esc(i.desc)+'</p>':'')+'</div><div class="foot"><span class="price" dir="ltr">'+fmt(i.price)+' DH</span>'+(qv?'<div class="qty"><button data-id="'+idA+'" data-d="-1">−</button><span>'+qv+'</span><button class="plus" data-id="'+idA+'" data-d="1">+</button></div>':'<button class="add" data-id="'+idA+'" data-d="1">+ أضف</button>')+'</div></article>';
+    }).join('')+'</div>';
+  }
+  $('menu').innerHTML=h||'<p style="text-align:center;color:var(--muted);padding:32px">لا توجد نتائج</p>';
+  document.querySelectorAll('#menu [data-id]').forEach(btn=>btn.onclick=()=>chg(btn.dataset.id,+btn.dataset.d));
+  let cnt=0,tot=0;for(const [id,v] of Object.entries(cart)){const it=DATA.items.find(x=>x.id===id);if(it){cnt+=v;tot+=v*it.price;}}
+  $('bar').style.display=cnt?'flex':'none';$('barCount').textContent='شاهد الطلب ('+cnt+')';$('barTotal').textContent=fmt(tot)+' DH';
+}
+window.chg=(id,d)=>{const n=(cart[id]||0)+d;if(n<=0)delete cart[id];else cart[id]=n;draw();if($('modal').style.display==='flex')openM();};
+function openM(){
+  let tot=0,h='',lines=['سلام '+DATA.info.nameAr+'، بغيت هاد الطلب:',''];
+  for(const [id,v] of Object.entries(cart)){const it=DATA.items.find(x=>x.id===id);if(!it)continue;tot+=v*it.price;h+='<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+v+' × '+esc(it.nameAr)+'</span><strong dir="ltr">'+fmt(v*it.price)+' DH</strong></div>';lines.push('• '+v+' × '+it.nameAr+' ('+fmt(v*it.price)+' DH)');}
+  $('mList').innerHTML=h;$('mTotal').textContent=fmt(tot)+' DH';
+  const tb=$('mTable').value.trim(),nt=$('mNote').value.trim();
+  if(tb)lines.push('المكان: '+tb);if(nt)lines.push('ملاحظة: '+nt);lines.push('المجموع: '+fmt(tot)+' DH');
+  const ph=(DATA.info.whatsapp||'').replace(/\D/g,'');
+  $('waBtn').href='https://wa.me/'+(ph||'212600000000')+'?text='+encodeURIComponent(lines.join('\n'));
+  $('modal').style.display='flex';
+}
+$('bar').onclick=openM;$('mTable').oninput=openM;$('mNote').oninput=openM;
+$('closeM').onclick=()=>$('modal').style.display='none';
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').style.display='none';};
+draw();
+</script>
+</body></html>

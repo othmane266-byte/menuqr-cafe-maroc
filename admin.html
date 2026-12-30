@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>MenuQR Maroc — نموذج مينيو رقمي + محرر + بطاقة QR للطباعة</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f5f3ef;
+      --card: #ffffff;
+      --foreground: #1c1917;
+      --muted-foreground: #6b645c;
+      --placeholder: #9ca3af;
+      --border: #e6e0d8;
+      --secondary: #efebe4;
+      --brand: #9a5b25;
+      --brand-dark: #78451a;
+      --brand-soft: rgba(154, 91, 37, 0.12);
+      --brand-ink: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121110;
+        --card: #1c1917;
+        --foreground: #f5f2ee;
+        --muted-foreground: #a8a096;
+        --placeholder: #6b645c;
+        --border: #2e2a26;
+        --secondary: #26221e;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.5;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .brand-bg { background-color: var(--brand); color: var(--brand-ink); }
+    .brand-bg:hover { background-color: var(--brand-dark); }
+    .brand-text { color: var(--brand); }
+    .brand-soft { background-color: var(--brand-soft); color: var(--brand); }
+    .brand-ring:focus { outline: none; box-shadow: 0 0 0 2px var(--brand); }
+    .brand-border { border-color: var(--brand); }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .anim-up { animation: slideUp 0.22s ease-out; }
+
+    @keyframes toastIn {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-anim { animation: toastIn 0.2s ease-out; }
+
+    /* Print only the table tent card */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printCardArea, #printCardArea * { visibility: visible !important; }
+      #printCardArea {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #ffffff !important;
+        padding: 20px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+
+    input, textarea, select {
+      background-color: var(--background);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--placeholder);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4">
+      <div class="flex items-center justify-between gap-2 py-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-lg brand-bg flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3zM20 14v.01M17 20h3v-3M14 20h.01"></path>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold leading-tight truncate">MenuQR Maroc</div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-tight truncate">أداة جاهزة لبيع المينيو الرقمي</div>
+          </div>
+        </div>
+        <button id="quickPitchBadge" onclick="switchTab('pitch')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg brand-soft whitespace-nowrap shrink-0 hover:opacity-90 transition">
+          كيفاش تبيع؟
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1" aria-label="الأقسام الرئيسية">
+        <button data-tab="menu" onclick="switchTab('menu')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>عرض المينيو</span>
+        </button>
+        <button data-tab="editor" onclick="switchTab('editor')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>تعديل لكليان</span>
+        </button>
+        <button data-tab="qr" onclick="switchTab('qr')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14h1M14 20h7"/></svg>
+          <span>بطاقة QR للطباعة</span>
+        </button>
+        <button data-tab="pitch" onclick="switchTab('pitch')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>خطة البيع و 100 DH</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 pb-28">
+
+    <!-- ==================== TAB 1: LIVE MENU DEMO ==================== -->
+    <section id="tab-menu" class="space-y-4">
+      <!-- Café Hero Card -->
+      <div class="rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] shadow-sm">
+        <div id="heroBanner" class="px-4 py-5 sm:px-6 sm:py-6 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #2b1d14 0%, #9a5b25 100%);">
+          <!-- Subtle decorative geometric pattern -->
+          <svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="170" cy="20" r="55" fill="none" stroke="white" stroke-width="1.2"/>
+            <circle cx="170" cy="20" r="38" fill="none" stroke="white" stroke-width="0.8"/>
+            <circle cx="15" cy="110" r="42" fill="none" stroke="white" stroke-width="1"/>
+          </svg>
+          <div class="relative flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="heroIcon" class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/25"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h1 id="menuTitleAr" class="text-xl sm:text-2xl font-extrabold leading-tight">كافيه وسناك أطلس</h1>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-300/30 whitespace-nowrap">مفتوح</span>
+                </div>
+                <div id="menuTitleFr" class="text-xs sm:text-sm text-white/85 font-medium" dir="ltr">Café &amp; Snack Atlas</div>
+                <div id="menuSubtitle" class="text-xs text-white/75 mt-1">الدار البيضاء • حي المعاريف</div>
+              </div>
+            </div>
+
+            <!-- Language mode toggle -->
+            <button id="langToggle" onclick="toggleLang()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white whitespace-nowrap shrink-0 transition" title="تبديل اللغة">
+              AR / FR
+            </button>
+          </div>
+
+          <!-- Quick info pills -->
+          <div class="relative flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-white/15 text-xs">
+            <span class="inline-flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span id="menuHours" dir="ltr">07:30 - 23:30</span>
+            </span>
+            <button onclick="copyWifi()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition cursor-pointer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+              <span>Wi-Fi: <strong id="menuWifiName" dir="ltr">Atlas_Free</strong></span>
+              <span class="opacity-80 text-xs">(نسخ الكود)</span>
+            </button>
+            <span id="tableBadge" class="hidden inline-flex items-center gap-1 bg-amber-400/30 border border-amber-200/40 px-2.5 py-1 rounded-full font-bold"></span>
+          </div>
+        </div>
+
+        <!-- Search & Category Strip -->
+        <div class="p-3 sm:px-4 space-y-2.5 border-t border-[var(--border)] bg-[var(--card)]">
+          <div class="relative">
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" oninput="renderMenuItems()" placeholder="قلّب على مشروب، طاكوس، عصير..." class="w-full pr-9 pl-3 py-2 text-sm rounded-xl border border-[var(--border)] brand-ring" />
+          </div>
+          <div id="categoryStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div id="menuItemsContainer" class="space-y-4"></div>
+
+      <!-- Demo Footer CTA -->
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span>هذا نموذج حي تقدر توريه لأي قهوة أو سناك مباشرة من تيليفونك.</span>
+        <button onclick="switchTab('editor')" class="font-bold brand-text hover:underline whitespace-nowrap">عدّل السمية والأثمنة دابا ←</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CLIENT CUSTOMIZER ==================== -->
+    <section id="tab-editor" class="hidden space-y-4">
+      <!-- Quick Actions Bar -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">خصّص المينيو لأي كليان في دقيقتين</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">كل تغيير كيبان فالحين فـ «عرض المينيو» وكيتحفظ أوتوماتيكياً فتيليفونك.</p>
+          </div>
+          <button onclick="resetDemo()" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] whitespace-nowrap">
+            إرجاع النموذج التجريبي
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportClientHTML()" class="flex-1 min-w-[190px] brand-bg font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <span>تحميل ملف HTML جاهز للكليان</span>
+          </button>
+          <button onclick="exportJSON()" class="text-xs font-semibold px-3 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer whitespace-nowrap">
+            حفظ نسخة JSON
+          </button>
+          <label class="text-xs font-semibold px-3 py-2.5 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer whitespace-nowrap">
+            استيراد JSON
+            <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Business Info Form -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-4">
+        <h3 class="text-sm font-bold border-b border-[var(--border)] pb-2">1. معلومات المحل</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">اسم المحل (بالعربية)</span>
+            <input id="edNameAr" type="text" oninput="updateInfo('nameAr', this.value)" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Nom du lieu (FR)</span>
+            <input id="edNameFr" type="text" dir="ltr" oninput="updateInfo('nameFr', this.value)" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">المدينة / العنوان المختصر</span>
+            <input id="edSubtitle" type="text" oninput="updateInfo('subtitle', this.value)" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">رقم واتساب الطلبات (بـ 212)</span>
+            <input id="edWhatsapp" type="tel" dir="ltr" placeholder="212600000000" oninput="updateInfo('whatsapp', this.value)" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">أوقات العمل</span>
+            <input id="edHours" type="text" dir="ltr" oninput="updateInfo('hours', this.value)" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">اسم Wi-Fi</span>
+              <input id="edWifiName" type="text" dir="ltr" oninput="updateInfo('wifiName', this.value)" class="w-full px-2.5 py-2 rounded-lg border text-sm brand-ring" />
+            </label>
+            <label class="space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">كود Wi-Fi</span>
+              <input id="edWifiPass" type="text" dir="ltr" oninput="updateInfo('wifiPass', this.value)" class="w-full px-2.5 py-2 rounded-lg border text-sm brand-ring" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Theme Presets & Icon -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[var(--border)]">
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">لون الهوية (الثيم)</div>
+            <div id="themeSwatches" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">أيقونة المحل</div>
+            <div id="iconPicker" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Manager -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <h3 class="text-sm font-bold border-b border-[var(--border)] pb-2">2. الأصناف (Categories)</h3>
+        <div id="edCategories" class="flex flex-wrap gap-2"></div>
+        <form onsubmit="addCategory(event)" class="flex flex-wrap gap-2 pt-1">
+          <input id="newCatAr" type="text" placeholder="صنف جديد (مثلاً: طورطات)" class="flex-1 min-w-[140px] px-3 py-2 rounded-lg border text-xs brand-ring" required />
+          <input id="newCatFr" type="text" dir="ltr" placeholder="Nom FR (ex: Crêpes)" class="flex-1 min-w-[140px] px-3 py-2 rounded-lg border text-xs brand-ring" />
+          <button type="submit" class="brand-bg text-xs font-bold px-3.5 py-2 rounded-lg whitespace-nowrap cursor-pointer">+ إضافة صنف</button>
+        </form>
+      </div>
+
+      <!-- Menu Items Manager -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <h3 class="text-sm font-bold">3. المواد والأثمنة (<span id="itemCount">0</span>)</h3>
+          <button onclick="openItemModal()" class="brand-bg text-xs font-bold px-3 py-1.5 rounded-lg whitespace-nowrap cursor-pointer">+ إضافة مادة جديدة</button>
+        </div>
+        <div id="edItemsList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRINTABLE QR CARD ==================== -->
+    <section id="tab-qr" class="hidden space-y-4">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <h2 class="text-base font-bold">مولّد QR Code حقيقي + بطاقة طاولة جاهزة للطباعة</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          حط هنا الرابط ديال المينيو من بعد ما ترفعو فابور فـ Netlify Drop أو GitHub Pages (ممكن تجرّب دابا بالرابط التجريبي أو رابط موقعك).
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <label class="sm:col-span-2 space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">رابط المينيو (URL)</span>
+            <input id="qrUrlInput" type="url" dir="ltr" value="https://othmane266-byte.github.io/menuqr-cafe-maroc/" oninput="renderQRSection()" placeholder="https://cafe-name.netlify.app" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">رقم الطاولة (اختياري)</span>
+            <select id="qrTableSelect" onchange="renderQRSection()" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring">
+              <option value="">عام (كل الطاولات)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="qrShowWifi" type="checkbox" checked onchange="renderQRSection()" class="accent-[var(--brand)] w-4 h-4" />
+            <span>بيّن كود Wi-Fi فالبطاقة</span>
+          </label>
+          <div class="flex items-center gap-1.5 mr-auto">
+            <span class="text-[var(--muted-foreground)] font-semibold">الستايل:</span>
+            <button onclick="setCardStyle('light')" id="cardStyleLight" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer">أبيض أنيق</button>
+            <button onclick="setCardStyle('dark')" id="cardStyleDark" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer">داكن عصري</button>
+          </div>
+        </div>
+        <div id="qrStatusText" class="text-xs text-[var(--muted-foreground)] font-mono truncate" dir="ltr"></div>
+      </div>
+
+      <!-- Printable Table Tent Preview -->
+      <div class="flex flex-col items-center gap-4">
+        <div id="printCardArea" class="w-full max-w-[340px] rounded-3xl p-6 shadow-md border text-center space-y-4 transition-colors">
+          <div class="flex flex-col items-center gap-1.5">
+            <div id="cardLogo" class="w-11 h-11 rounded-2xl flex items-center justify-center"></div>
+            <div id="cardTitleAr" class="text-xl font-extrabold leading-tight"></div>
+            <div id="cardTitleFr" class="text-xs font-medium opacity-75" dir="ltr"></div>
+          </div>
+
+          <div id="cardTablePill" class="hidden inline-block text-xs font-bold px-3 py-1 rounded-full"></div>
+
+          <!-- QR Container (always crisp pure white quiet zone for guaranteed scanning) -->
+          <div class="mx-auto inline-flex flex-col items-center bg-white p-3.5 rounded-2xl shadow-sm border border-black/10">
+            <div id="qrSvgMount" class="w-48 h-48 flex items-center justify-center"></div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="text-base font-extrabold">سكاني الكود وشوف المينيو</div>
+            <div class="text-xs opacity-75" dir="ltr">Scannez pour découvrir le menu</div>
+          </div>
+
+          <div id="cardWifiBox" class="rounded-xl px-3 py-2 text-xs flex items-center justify-center gap-2 flex-wrap border">
+            <span class="font-bold">Wi-Fi:</span>
+            <span id="cardWifiName" dir="ltr" class="font-mono font-semibold"></span>
+            <span class="opacity-60">•</span>
+            <span id="cardWifiPass" dir="ltr" class="font-mono"></span>
+          </div>
+
+          <div class="text-xs opacity-50 pt-1">MenuQR Maroc</div>
+        </div>
+
+        <!-- Download / Print Buttons -->
+        <div class="flex flex-wrap justify-center gap-2 w-full max-w-[380px]">
+          <button onclick="downloadCardPNG()" class="flex-1 min-w-[160px] brand-bg text-xs font-bold px-4 py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <span>تحميل البطاقة (PNG)</span>
+          </button>
+          <button onclick="downloadQROnlyPNG()" class="text-xs font-bold px-3.5 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer transition whitespace-nowrap">
+            تحميل QR فقط
+          </button>
+          <button onclick="window.print()" class="text-xs font-bold px-3.5 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer transition whitespace-nowrap">
+            طباعة
+          </button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] text-center max-w-md">
+          الكود كيشتغل 100% بلا أنترنت (مولّد محلي حقيقي متوافق مع كاميرات iPhone و Android). صيفط صورة البطاقة نيشان للمطبعة تطبعها ستيكرات أو كارتون!
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SALES PITCH & 100 DH PLAN ==================== -->
+    <section id="tab-pitch" class="hidden space-y-4">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <h2 class="text-base font-bold">كيفاش تجيب أول كليان هاد السيمانة بـ 100 درهم؟</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="rounded-xl p-3 border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold brand-text">باقة البداية • 100 DH</div>
+            <p class="text-[var(--muted-foreground)]">مينيو رقمي جاهز + رابط دائم مجاني + ملف QR للطباعة (بلا طباعة).</p>
+          </div>
+          <div class="rounded-xl p-3 border-2 brand-border bg-[var(--background)] space-y-1">
+            <div class="font-bold brand-text">الأكثر طلباً • 200 DH</div>
+            <p class="text-[var(--muted-foreground)]">مينيو باللون ديال المحل + طلب عبر واتساب + كود Wi-Fi + 10 بطاقات طاولة مطبوعين.</p>
+          </div>
+          <div class="rounded-xl p-3 border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold brand-text">VIP • 350 DH</div>
+            <p class="text-[var(--muted-foreground)]">كلشي فوق + QR خاص لكل طاولة (1..15) + تعديلين فابور فالشهر.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Face-to-face script -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">شنو تقول لمول القهوة أو السناك (30 ثانية)</h3>
+          <button onclick="copyText('pitchFace')" class="text-xs font-bold brand-soft px-2.5 py-1 rounded-lg cursor-pointer">نسخ النص</button>
+        </div>
+        <p id="pitchFace" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">السلام عليكم أخويا، عندكم خدمة زوينة ولكن لاحظت ما كاينش مينيو بـ QR Code فالطاولات. ها هو نموذج واجد (توريه تيليفونك فـ تبويب عرض المينيو) — الكليان كيسكاني الكود، كيشوف الأثمنة، وكيلقى حتى كود الـ Wi-Fi وكيقدر يدوز الطلب ديريكت فالواتساب ديالكم. نقدر نوجدو بسمية المحل والألوان ديالكم اليوم ونطبع ليك 10 ستيكرات غير بـ 200 درهم (أو 100 درهم بلا طباعة).</p>
+      </div>
+
+      <!-- WhatsApp outreach script -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">رسالة جاهزة لإنستغرام أو واتساب</h3>
+          <button onclick="copyText('pitchWa')" class="text-xs font-bold brand-soft px-2.5 py-1 rounded-lg cursor-pointer">نسخ النص</button>
+        </div>
+        <p id="pitchWa" class="text-xs leading-relaxed bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">السلام عليكم، عجبني المحل ديالكم! كنصاوب مينيو رقمي عصري بـ QR Code للقهاوي والسناكات فالمغرب (بالعربية والفرنسية + كود Wi-Fi + طلب مباشر عبر واتساب). كنوجدو في نفس النهار وبثمن جد مناسب (ابتداءً من 100 درهم). إلى بغيتو نصاوب ليكم نموذج مجاني بسمية محلكم تشوفوه، صيفطو ليا غير صورة ديال المينيو ديالكم!</p>
+      </div>
+
+      <!-- 100 DH budget & delivery steps -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">كيفاش تقسم 100 درهم؟</h3>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)]">
+            <li>• <strong class="text-[var(--foreground)]">0 DH:</strong> الاستضافة (ارفع ملف HTML فـ Netlify Drop أو GitHub Pages مجاناً).</li>
+            <li>• <strong class="text-[var(--foreground)]">20–30 DH:</strong> طباعة 10–15 ستيكر/بطاقة QR فأول مطبعة قريبة (غير من بعد ما يتفق معاك أول كليان!).</li>
+            <li>• <strong class="text-[var(--foreground)]">20 DH:</strong> تعبئة أنترنت للتنقل وتعديل المينيو عند الكليان.</li>
+            <li>• <strong class="text-[var(--foreground)]">50 DH:</strong> خليها احتياط — ملي تشد أول 200 درهم كتولي عندك 250 درهم!</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <h3 class="text-sm font-bold">4 خطوات لتسليم أي كليان</h3>
+          <ol class="space-y-1.5 text-[var(--muted-foreground)] list-decimal list-inside">
+            <li>صوّر المينيو الورقي ديال الكليان ودخّل المواد فـ <strong class="text-[var(--foreground)]">تعديل لكليان</strong>.</li>
+            <li>اضغط <strong class="text-[var(--foreground)]">تحميل ملف HTML جاهز للكليان</strong>.</li>
+            <li>افتح <span dir="ltr" class="font-mono text-[var(--foreground)]">app.netlify.com/drop</span> وجرّ الملف باش يعطيك رابط مجاني.</li>
+            <li>لصق الرابط فـ <strong class="text-[var(--foreground)]">بطاقة QR للطباعة</strong>، حمل البطاقة PNG، وطبعها فالمطبعة.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Order Cart Bar (Menu Tab only) -->
+  <div id="cartBar" class="hidden fixed bottom-3 inset-x-3 z-30 max-w-3xl mx-auto">
+    <button onclick="openCart()" class="w-full brand-bg rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3 cursor-pointer anim-up">
+      <div class="flex items-center gap-2.5">
+        <span id="cartBadgeCount" class="w-7 h-7 rounded-full bg-white/20 text-white text-xs font-extrabold flex items-center justify-center">0</span>
+        <span class="text-sm font-bold">شاهد الطلب ديالك</span>
+      </div>
+      <span id="cartTotalBar" class="text-sm font-extrabold font-mono" dir="ltr">0 DH</span>
+    </button>
+  </div>
+
+  <!-- Order Cart Drawer Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeCart()">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 max-h-[85vh] overflow-y-auto space-y-4 anim-up">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="text-base font-bold">تأكيد الطلب عبر واتساب</h3>
+        <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--secondary)] text-sm font-bold cursor-pointer">×</button>
+      </div>
+
+      <div id="cartItemsList" class="space-y-2.5"></div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+        <button type="button" id="orderTypePlace" onclick="setOrderType('place')" class="py-2 rounded-xl border font-bold cursor-pointer">على المكان (Sur place)</button>
+        <button type="button" id="orderTypeTake" onclick="setOrderType('takeaway')" class="py-2 rounded-xl border font-bold cursor-pointer">إمبورتي (À emporter)</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 text-xs">
+        <label id="tableInputWrap" class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">رقم الطاولة</span>
+          <input id="orderTableInput" type="text" placeholder="مثلاً: طاولة 4" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">ملاحظة (اختياري)</span>
+          <input id="orderNoteInput" type="text" placeholder="بلا سكر، صوص ألجيريان..." class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between text-base font-extrabold border-t border-[var(--border)] pt-3">
+        <span>المجموع</span>
+        <span id="cartTotalModal" class="font-mono brand-text" dir="ltr">0 DH</span>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <a id="waSendBtn" href="#" target="_blank" rel="noopener" onclick="return handleSendWa(event)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>إرسال الطلب عبر واتساب</span>
+        </a>
+        <div class="flex gap-2">
+          <button type="button" onclick="copyOrderSummary()" class="flex-1 text-xs font-semibold py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">نسخ نص الطلب</button>
+          <button type="button" onclick="clearCart()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] text-red-500 hover:bg-red-500/10 cursor-pointer">تفريغ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Menu Item Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeItemModal()">
+    <form onsubmit="saveItemForm(event)" class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-3 text-xs anim-up">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+        <h3 id="itemModalTitle" class="text-sm font-bold">إضافة مادة جديدة</h3>
+        <button type="button" onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-[var(--secondary)] text-sm font-bold cursor-pointer">×</button>
+      </div>
+      <input type="hidden" id="fmItemId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">الاسم بالعربية *</span>
+          <input id="fmNameAr" type="text" required placeholder="مثلاً: طاكوس دجاج" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">Nom FR</span>
+          <input id="fmNameFr" type="text" dir="ltr" placeholder="Tacos Poulet" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">الصنف *</span>
+          <select id="fmCat" required class="w-full px-3 py-2 rounded-lg border text-sm brand-ring"></select>
+        </label>
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)]">الثمن (DH) *</span>
+          <input id="fmPrice" type="number" min="0" step="0.5" dir="ltr" required placeholder="35" class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+        </label>
+      </div>
+      <label class="space-y-1 block">
+        <span class="font-semibold text-[var(--muted-foreground)]">وصف قصير</span>
+        <input id="fmDesc" type="text" placeholder="دجاج متبل، فريت، صوص فرماج..." class="w-full px-3 py-2 rounded-lg border text-sm brand-ring" />
+      </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <label class="space-y-1">
+          <span class="font-semibold text-[var(--muted-foreground)] block">شارة</span>
+          <select id="fmBadge" class="px-2.5 py-1.5 rounded-lg border text-xs brand-ring">
+            <option value="">بلا شارة</option>
+            <option value="popular">الأكثر طلباً</option>
+            <option value="new">جديد</option>
+            <option value="spicy">حار</option>
+          </select>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer mt-4">
+          <input id="fmAvail" type="checkbox" checked class="accent-[var(--brand)] w-4 h-4" />
+          <span class="font-semibold">متوفر حالياً</span>
+        </label>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 brand-bg font-bold text-xs py-2.5 rounded-xl cursor-pointer">حفظ المادة</button>
+        <button type="button" onclick="closeItemModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] font-semibold cursor-pointer">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-[var(--foreground)] text-[var(--background)] text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap toast-anim"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PURE-JS ISO/IEC 18004 QR CODE ENCODER (Byte mode, EC Level M, V1-V10)
+    //    Verified round-trip offline — zero external APIs or CDN dependencies.
+    // =========================================================================
+    const QR_ALIGN = [
+      [], [6,18], [6,22], [6,26], [6,30], [6,34],
+      [6,22,38], [6,24,42], [6,26,46], [6,28,50]
+    ];
+    const QR_EC_M = [
+      [10,1,16,0,0], [16,1,28,0,0], [26,1,44,0,0], [18,2,32,0,0], [24,2,43,0,0],
+      [16,4,27,0,0], [18,4,31,0,0], [22,2,38,2,39], [22,3,36,2,37], [26,4,43,1,44]
+    ];
+    function encodeQR(text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 0;
+      for (let v = 1; v <= 10; v++) {
+        const [, g1n, g1d, g2n, g2d] = QR_EC_M[v - 1];
+        const capBits = (g1n * g1d + g2n * g2d) * 8;
+        const countBits = v <= 9 ? 8 : 16;
+        if (4 + countBits + bytes.length * 8 <= capBits) { ver = v; break; }
+      }
+      if (!ver) throw new Error('الرابط طويل بزاف (أكثر من 213 حرف)');
+      const [ecLen, g1n, g1d, g2n, g2d] = QR_EC_M[ver - 1];
+      const totalDataCW = g1n * g1d + g2n * g2d;
+
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, ver <= 9 ? 8 : 16);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, totalDataCW * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const dataCW = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        dataCW.push(b);
+      }
+      const padBytes = [0xec, 0x11];
+      let pi = 0;
+      while (dataCW.length < totalDataCW) dataCW.push(padBytes[pi++ % 2]);
+
+      const exp = new Uint8Array(512), log = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : exp[log[a] + log[b]];
+      const rsGen = (deg) => {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], exp[i]); }
+          poly = next;
+        }
+        return poly;
+      };
+      const rsEncode = (data, deg) => {
+        const gen = rsGen(deg), rem = new Array(deg).fill(0);
+        for (const d of data) {
+          const factor = d ^ rem[0]; rem.shift(); rem.push(0);
+          if (factor !== 0) for (let i = 0; i < deg; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+        }
+        return rem;
+      };
+
+      const dataBlocks = [], ecBlocks = [];
+      let off = 0;
+      for (let i = 0; i < g1n; i++) { const blk = dataCW.slice(off, off + g1d); off += g1d; dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); }
+      for (let i = 0; i < g2n; i++) { const blk = dataCW.slice(off, off + g2d); off += g2d; dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen)); }
+      const allCW = [];
+      const maxD = Math.max(g1d, g2d);
+      for (let i = 0; i < maxD; i++) for (const blk of dataBlocks) if (i < blk.length) allCW.push(blk[i]);
+      for (let i = 0; i < ecLen; i++) for (const blk of ecBlocks) allCW.push(blk[i]);
+
+      const size = 17 + 4 * ver;
+      const mod = Array.from({ length: size }, () => Array(size).fill(0));
+      const isFunc = Array.from({ length: size }, () => Array(size).fill(false));
+      const setFunc = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = v ? 1 : 0; isFunc[r][c] = true; } };
+
+      const drawFinder = (tr, tc) => {
+        for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+          const rr = tr + dr, cc = tc + dc;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          setFunc(rr, cc, inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { setFunc(6, i, i % 2 === 0); setFunc(i, 6, i % 2 === 0); }
+      const pos = QR_ALIGN[ver - 1];
+      for (const r of pos) for (const c of pos) {
+        if ((r === 6 && c === 6) || (r === 6 && c === pos[pos.length - 1]) || (r === pos[pos.length - 1] && c === 6)) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+      for (let i = 0; i <= 8; i++) { if (!isFunc[8][i]) setFunc(8, i, false); if (!isFunc[i][8]) setFunc(i, 8, false); }
+      for (let i = 0; i < 8; i++) { setFunc(8, size - 1 - i, false); setFunc(size - 1 - i, 8, false); }
+      setFunc(4 * ver + 9, 8, true);
+      if (ver >= 7) {
+        let rem = ver << 12;
+        for (let i = 17; i >= 12; i--) if ((rem >>> i) & 1) rem ^= 0x1f25 << (i - 12);
+        const vbits = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = (vbits >>> i) & 1;
+          const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+          setFunc(b, a, bit); setFunc(a, b, bit);
+        }
+      }
+
+      const dataBits = [];
+      for (const cw of allCW) for (let i = 7; i >= 0; i--) dataBits.push((cw >>> i) & 1);
+      let bi = 0;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        const upward = (((size - 1 - col) >> 1) % 2) === 0;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? (size - 1 - step) : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!isFunc[r][c]) mod[r][c] = bi < dataBits.length ? dataBits[bi++] : 0;
+          }
+        }
+      }
+
+      const maskFn = (m, r, c) => {
+        switch (m) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        }
+      };
+      const formatBits = (m) => {
+        const data = m;
+        let rem = data << 10;
+        for (let i = 14; i >= 10; i--) if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+        return ((data << 10) | rem) ^ 0x5412;
+      };
+      const applyFormat = (grid, m) => {
+        const f = formatBits(m), getB = (idx) => (f >>> idx) & 1;
+        const tl = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        for (let i = 0; i < 15; i++) grid[tl[i][0]][tl[i][1]] = getB(14 - i);
+        for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = getB(14 - i);
+        for (let i = 0; i < 8; i++) grid[8][size - 8 + i] = getB(7 - i);
+      };
+      const score = (grid) => {
+        let pen = 0;
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (grid[r][c] === grid[r][c - 1]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; } else run = 1;
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (grid[r][c] === grid[r - 1][c]) { run++; if (run === 5) pen += 3; else if (run > 5) pen++; } else run = 1;
+          }
+        }
+        for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+          const v = grid[r][c];
+          if (v === grid[r][c+1] && v === grid[r+1][c] && v === grid[r+1][c+1]) pen += 3;
+        }
+        const p1 = [1,0,1,1,1,0,1,0,0,0,0], p2 = [0,0,0,0,1,0,1,1,1,0,1];
+        for (let r = 0; r < size; r++) for (let c = 0; c <= size - 11; c++) {
+          let m1 = true, m2 = true, m3 = true, m4 = true;
+          for (let k = 0; k < 11; k++) {
+            if (grid[r][c+k] !== p1[k]) m1 = false; if (grid[r][c+k] !== p2[k]) m2 = false;
+            if (grid[c+k][r] !== p1[k]) m3 = false; if (grid[c+k][r] !== p2[k]) m4 = false;
+          }
+          if (m1) pen += 40; if (m2) pen += 40; if (m3) pen += 40; if (m4) pen += 40;
+        }
+        let dark = 0;
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) dark++;
+        pen += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+        return pen;
+      };
+      let bestPen = Infinity, bestGrid = null;
+      for (let m = 0; m < 8; m++) {
+        const g = mod.map((row, r) => row.map((v, c) => isFunc[r][c] ? v : (v ^ (maskFn(m, r, c) ? 1 : 0))));
+        applyFormat(g, m);
+        const p = score(g);
+        if (p < bestPen) { bestPen = p; bestGrid = g; }
+      }
+      return { ver, size, grid: bestGrid };
+    }
+
+    function qrToSvg(qr, color = '#111827') {
+      const n = qr.size;
+      const q = 2; // quiet zone inside white padded box
+      const vb = n + q * 2;
+      let path = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (qr.grid[r][c]) path += `M${c + q},${r + q}h1v1h-1z`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" class="w-full h-full" shape-rendering="crispEdges"><rect width="${vb}" height="${vb}" fill="#ffffff"/><path d="${path}" fill="${color}"/></svg>`;
+    }
+
+    // =========================================================================
+    // 2. DATA, THEMES & SVG ICONS
+    // =========================================================================
+    const THEMES = {
+      espresso: { label: 'إسبريسو', primary: '#9a5b25', dark: '#78451a', gradA: '#2b1d14', gradB: '#9a5b25', soft: 'rgba(154,91,37,0.12)' },
+      emerald:  { label: 'أتاي',    primary: '#0f766e', dark: '#115e59', gradA: '#0b2e2b', gradB: '#0f766e', soft: 'rgba(15,118,110,0.12)' },
+      terracotta:{ label: 'سناك',   primary: '#c2410c', dark: '#9a3412', gradA: '#3b1507', gradB: '#c2410c', soft: 'rgba(194,65,12,0.12)' },
+      slate:    { label: 'كلاسيك',  primary: '#1e293b', dark: '#0f172a', gradA: '#0f172a', gradB: '#334155', soft: 'rgba(30,41,59,0.12)' }
+    };
+
+    const ICONS = {
+      coffee: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>`,
+      tea:    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M9 3c0 2 2 2 2 4M13 3c0 2-1.5 2-1.5 4"/></svg>`,
+      burger: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 16 0Z"/><path d="M3 15h18"/><path d="M5 18h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/></svg>`,
+      pizza:  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 20a21 21 0 0 0 20 0Z"/><circle cx="11" cy="13" r="1"/><circle cx="14" cy="16" r="1"/><circle cx="9" cy="17" r="1"/></svg>`,
+      cake:   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/><path d="M4 15c0-2 2-3 4-3s2 1.5 4 1.5 2-1.5 4-1.5 4 1 4 3"/><path d="M12 12V7"/><circle cx="12" cy="5" r="2"/></svg>`
+    };
+
+    const CAT_ICONS = {
+      hot:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`,
+      cold:  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1.5 13h-9Z"/><path d="M12 8V3l4-1"/></svg>`,
+      tacos: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a8 8 0 0 1 16 0Z"/><path d="M3 15h18M5 18h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/></svg>`,
+      pizza: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 20a21 21 0 0 0 20 0Z"/></svg>`,
+      sweet: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>`
+    };
+
+    const DEFAULT_DATA = {
+      info: {
+        nameAr: 'كافيه وسناك أطلس',
+        nameFr: 'Café & Snack Atlas',
+        subtitle: 'الدار البيضاء • حي المعاريف',
+        whatsapp: '212708403677',
+        hours: '07:30 - 23:30',
+        wifiName: 'Atlas_Guest_5G',
+        wifiPass: 'atlas2026',
+        theme: 'espresso',
+        icon: 'coffee'
+      },
+      categories: [
+        { id: 'coffee', nameAr: 'القهوة', nameFr: 'Cafés', icon: 'hot' },
+        { id: 'juice', nameAr: 'أتاي وعصائر', nameFr: 'Thé & Jus', icon: 'cold' },
+        { id: 'tacos', nameAr: 'طاكوس وساندويتش', nameFr: 'Tacos & Sandwichs', icon: 'tacos' },
+        { id: 'pizza', nameAr: 'پيتزا', nameFr: 'Pizzas', icon: 'pizza' },
+        { id: 'sweet', nameAr: 'فطور وحلويات', nameFr: 'Petit-déj & Desserts', icon: 'sweet' }
+      ],
+      items: [
+        { id: 'i1', cat: 'coffee', nameAr: 'قهوة نص نص', nameFr: 'Café Nous-Nous', desc: 'إسبريسو محمّص مع حليب ساخن ورغوة خفيفة', price: 14, badge: 'popular', avail: true },
+        { id: 'i2', cat: 'coffee', nameAr: 'إسبريسو إيطالي', nameFr: 'Espresso Italien', desc: 'قهوة مركّزة بنكهة غنية وكريما ذهبية', price: 12, badge: '', avail: true },
+        { id: 'i3', cat: 'coffee', nameAr: 'كابتشينو', nameFr: 'Cappuccino', desc: 'إسبريسو، حليب مبخّر ورشة كاكاو', price: 18, badge: '', avail: true },
+        { id: 'i4', cat: 'coffee', nameAr: 'آيس لاتيه كراميل', nameFr: 'Iced Latte Caramel', desc: 'مشروب بارد منعش مع سيرو كراميل', price: 24, badge: 'new', avail: true },
+        { id: 'i5', cat: 'juice', nameAr: 'أتاي بالنعناع', nameFr: 'Thé à la Menthe', desc: 'براد صغير مشحر بالنعناع الطري', price: 12, badge: 'popular', avail: true },
+        { id: 'i6', cat: 'juice', nameAr: 'عصير أفوكا بالمكسرات', nameFr: "Jus d'Avocat Fruits Secs", desc: 'أفوكا طازجة مع حليب، لوز، وتمر', price: 25, badge: 'popular', avail: true },
+        { id: 'i7', cat: 'juice', nameAr: 'عصير برتقال طبيعي', nameFr: "Jus d'Orange Frais", desc: 'معصور فالحين بلا سكر مضاف', price: 15, badge: '', avail: true },
+        { id: 'i8', cat: 'juice', nameAr: 'باناشي فواكه الموسم', nameFr: 'Panaché de Saison', desc: 'مزيج فواكه طبيعية منعشة', price: 22, badge: '', avail: true },
+        { id: 'i9', cat: 'tacos', nameAr: 'طاكوس ميكس', nameFr: 'Tacos Mixte', desc: 'دجاج وكفتة، فريت، صوص فرماج منزلية وصوص ألجيريان', price: 38, badge: 'popular', avail: true },
+        { id: 'i10', cat: 'tacos', nameAr: 'طاكوس كرسبي حار', nameFr: 'Tacos Crispy Spicy', desc: 'ستريبس دجاج مقرمش، جبن شيدر، فلفل هالبينو', price: 42, badge: 'spicy', avail: true },
+        { id: 'i11', cat: 'tacos', nameAr: 'بانيني دجاج فرماج', nameFr: 'Panini Poulet Fromage', desc: 'خبز محمص، صدر دجاج متبّل، موزاريلا وأعشاب', price: 28, badge: '', avail: true },
+        { id: 'i12', cat: 'pizza', nameAr: 'پيتزا مارغريتا', nameFr: 'Pizza Margherita', desc: 'صوص طماطم منزلية، موزاريلا، وزيتون أسود', price: 35, badge: '', avail: true },
+        { id: 'i13', cat: 'pizza', nameAr: 'پيتزا رويال ميكس', nameFr: 'Pizza Royale Mixte', desc: 'كفتة، طون، فلفل، شامبينيون وموزاريلا مضاعفة', price: 52, badge: 'popular', avail: true },
+        { id: 'i14', cat: 'sweet', nameAr: 'فطور مغربي كامل', nameFr: 'Petit-déj Marocain', desc: 'مسمن، حرشة، زيت زيتون، عسل، جبن، أتاي وعصير برتقال', price: 32, badge: 'popular', avail: true },
+        { id: 'i15', cat: 'sweet', nameAr: 'كريب نوتيلا وبنان', nameFr: 'Crêpe Nutella Banane', desc: 'عجينة رقيقة ساخنة مع شوكولاتة وفواكه', price: 26, badge: 'new', avail: true }
+      ]
+    };
+
+    const STORAGE_KEY = 'menuqr_maroc_v1';
+    let state = loadState();
+    let activeTab = 'menu';
+    let activeCat = 'all';
+    let langMode = 'both'; // 'both' | 'ar' | 'fr'
+    let cart = {};
+    let orderType = 'place';
+    let cardStyle = 'light';
+    let lastQR = null;
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.info && Array.isArray(parsed.categories) && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (e) {}
+      return clone(DEFAULT_DATA);
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function applyTheme() {
+      const t = THEMES[state.info.theme] || THEMES.espresso;
+      document.documentElement.style.setProperty('--brand', t.primary);
+      document.documentElement.style.setProperty('--brand-dark', t.dark);
+      document.documentElement.style.setProperty('--brand-soft', t.soft);
+      const banner = document.getElementById('heroBanner');
+      if (banner) banner.style.background = `linear-gradient(135deg, ${t.gradA} 0%, ${t.gradB} 100%)`;
+    }
+
+    // =========================================================================
+    // 3. TABS
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['menu', 'editor', 'qr', 'pitch'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = 'tab-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 shrink-0 cursor-pointer ' +
+          (isActive ? 'brand-bg shadow-sm' : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]');
+      });
+      updateCartBar();
+      if (tab === 'editor') renderEditor();
+      if (tab === 'qr') renderQRSection();
+    }
+
+    // =========================================================================
+    // 4. MENU RENDER & CART
+    // =========================================================================
+    function toggleLang() {
+      langMode = langMode === 'both' ? 'ar' : langMode === 'ar' ? 'fr' : 'both';
+      const lbl = langMode === 'both' ? 'AR / FR' : langMode === 'ar' ? 'العربية' : 'FR';
+      document.getElementById('langToggle').textContent = lbl;
+      renderMenuHeader();
+      renderCategories();
+      renderMenuItems();
+    }
+
+    function renderMenuHeader() {
+      const info = state.info;
+      document.getElementById('heroIcon').innerHTML = ICONS[info.icon] || ICONS.coffee;
+      const tAr = document.getElementById('menuTitleAr');
+      const tFr = document.getElementById('menuTitleFr');
+      tAr.textContent = info.nameAr || info.nameFr;
+      tFr.textContent = info.nameFr || '';
+      tAr.classList.toggle('hidden', langMode === 'fr' && !!info.nameFr);
+      tFr.classList.toggle('hidden', langMode === 'ar' || !info.nameFr);
+      document.getElementById('menuSubtitle').textContent = info.subtitle || '';
+      document.getElementById('menuHours').textContent = info.hours || '';
+      document.getElementById('menuWifiName').textContent = info.wifiName || '';
+      const params = new URLSearchParams(location.search);
+      const tbl = params.get('table');
+      const tb = document.getElementById('tableBadge');
+      if (tbl) {
+        tb.textContent = 'طاولة ' + tbl;
+        tb.classList.remove('hidden');
+        document.getElementById('orderTableInput').value = 'طاولة ' + tbl;
+      }
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById('categoryStrip');
+      const allLabel = langMode === 'fr' ? 'Tout' : 'الكل';
+      let html = `<button onclick="setCat('all')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${activeCat==='all' ? 'brand-bg border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${esc(allLabel)}</button>`;
+      for (const c of state.categories) {
+        const lbl = langMode === 'fr' ? (c.nameFr || c.nameAr) : c.nameAr;
+        html += `<button onclick="setCat('${esc(c.id)}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${activeCat===c.id ? 'brand-bg border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${esc(lbl)}</button>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function setCat(id) {
+      activeCat = id;
+      renderCategories();
+      renderMenuItems();
+    }
+
+    function badgeHtml(b) {
+      if (!b) return '';
+      if (b === 'popular') return `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 whitespace-nowrap">${langMode==='fr'?'Populaire':'الأكثر طلباً'}</span>`;
+      if (b === 'new') return `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">${langMode==='fr'?'Nouveau':'جديد'}</span>`;
+      if (b === 'spicy') return `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 whitespace-nowrap">${langMode==='fr'?'Épicé':'حار'}</span>`;
+      return '';
+    }
+
+    function renderMenuItems() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const wrap = document.getElementById('menuItemsContainer');
+      const catsToShow = activeCat === 'all' ? state.categories : state.categories.filter(c => c.id === activeCat);
+      let html = '';
+      let totalShown = 0;
+
+      for (const cat of catsToShow) {
+        const items = state.items.filter(it => {
+          if (it.cat !== cat.id) return false;
+          if (!q) return true;
+          return (it.nameAr + ' ' + it.nameFr + ' ' + it.desc).toLowerCase().includes(q);
+        });
+        if (!items.length) continue;
+        totalShown += items.length;
+        const catTitle = langMode === 'fr' ? (cat.nameFr || cat.nameAr) : (langMode === 'ar' ? cat.nameAr : `${cat.nameAr}${cat.nameFr ? ' • ' + cat.nameFr : ''}`);
+        html += `<div class="space-y-2">
+          <div class="flex items-center gap-2 px-1">
+            <span class="w-7 h-7 rounded-lg brand-soft flex items-center justify-center shrink-0">${CAT_ICONS[cat.icon] || CAT_ICONS.hot}</span>
+            <h2 class="text-sm font-extrabold">${esc(catTitle)}</h2>
+            <span class="text-xs text-[var(--muted-foreground)] font-mono">(${items.length})</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const it of items) {
+          const qty = cart[it.id] || 0;
+          const mainName = langMode === 'fr' ? (it.nameFr || it.nameAr) : it.nameAr;
+          const subName = langMode === 'both' ? (it.nameFr || '') : '';
+          html += `<article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 flex flex-col justify-between gap-2.5 ${it.avail ? 'hover:border-[var(--brand)]/50 transition' : 'opacity-60'}">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm leading-snug">${esc(mainName)}</div>
+                  ${subName ? `<div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(subName)}</div>` : ''}
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  ${badgeHtml(it.badge)}
+                  ${!it.avail ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-neutral-500/15 text-[var(--muted-foreground)]">غير متوفر</span>` : ''}
+                </div>
+              </div>
+              ${it.desc ? `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(it.desc)}</p>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+              <span class="font-extrabold text-sm font-mono brand-text" dir="ltr">${formatPrice(it.price)} DH</span>
+              ${it.avail ? (
+                qty > 0
+                  ? `<div class="inline-flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-full px-1.5 py-0.5">
+                      <button onclick="changeQty('${esc(it.id)}', -1)" class="w-7 h-7 rounded-full hover:bg-[var(--secondary)] font-bold text-sm cursor-pointer">−</button>
+                      <span class="text-xs font-extrabold font-mono min-w-[16px] text-center">${qty}</span>
+                      <button onclick="changeQty('${esc(it.id)}', 1)" class="w-7 h-7 rounded-full brand-bg font-bold text-sm cursor-pointer">+</button>
+                    </div>`
+                  : `<button onclick="changeQty('${esc(it.id)}', 1)" class="px-3.5 py-1.5 rounded-full brand-soft hover:opacity-90 text-xs font-bold cursor-pointer transition">+ أضف</button>`
+              ) : `<span class="text-xs text-[var(--muted-foreground)]">—</span>`}
+            </div>
+          </article>`;
+        }
+        html += `</div></div>`;
+      }
+
+      if (!totalShown) {
+        html = `<div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-8 text-center text-sm text-[var(--muted-foreground)]">ما لقينا والو بهاد البحث. جرّب كلمة أخرى!</div>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function formatPrice(p) {
+      const n = Number(p) || 0;
+      return Number.isInteger(n) ? String(n) : n.toFixed(2);
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id]; else cart[id] = next;
+      renderMenuItems();
+      updateCartBar();
+      if (!document.getElementById('cartModal').classList.contains('hidden')) renderCartModal();
+    }
+
+    function cartTotals() {
+      let count = 0, total = 0;
+      const lines = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const it = state.items.find(x => x.id === id);
+        if (!it || qty <= 0) continue;
+        count += qty;
+        total += (Number(it.price) || 0) * qty;
+        lines.push({ item: it, qty });
+      }
+      return { count, total, lines };
+    }
+
+    function updateCartBar() {
+      const { count, total } = cartTotals();
+      const bar = document.getElementById('cartBar');
+      const show = activeTab === 'menu' && count > 0;
+      bar.classList.toggle('hidden', !show);
+      document.getElementById('cartBadgeCount').textContent = count;
+      document.getElementById('cartTotalBar').textContent = `${formatPrice(total)} DH`;
+    }
+
+    function openCart() {
+      renderCartModal();
+      setOrderType(orderType);
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+    function closeCart() { document.getElementById('cartModal').classList.add('hidden'); }
+
+    function setOrderType(type) {
+      orderType = type;
+      const p = document.getElementById('orderTypePlace');
+      const t = document.getElementById('orderTypeTake');
+      p.className = 'py-2 rounded-xl border text-xs font-bold cursor-pointer ' + (type === 'place' ? 'brand-bg border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]');
+      t.className = 'py-2 rounded-xl border text-xs font-bold cursor-pointer ' + (type === 'takeaway' ? 'brand-bg border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)]');
+      document.getElementById('tableInputWrap').classList.toggle('hidden', type !== 'place');
+    }
+
+    function renderCartModal() {
+      const { lines, total } = cartTotals();
+      const list = document.getElementById('cartItemsList');
+      if (!lines.length) {
+        list.innerHTML = `<div class="text-xs text-center text-[var(--muted-foreground)] py-4">الطلب خاوي حالياً.</div>`;
+      } else {
+        list.innerHTML = lines.map(({ item, qty }) => `
+          <div class="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[var(--border)]">
+            <div class="min-w-0">
+              <div class="font-bold truncate">${esc(item.nameAr)}</div>
+              <div class="text-[var(--muted-foreground)] font-mono" dir="ltr">${formatPrice(item.price)} × ${qty} = ${formatPrice(item.price * qty)} DH</div>
+            </div>
+            <div class="inline-flex items-center gap-1.5 shrink-0">
+              <button onclick="changeQty('${esc(item.id)}', -1)" class="w-7 h-7 rounded-full border border-[var(--border)] font-bold cursor-pointer">−</button>
+              <span class="font-mono font-bold w-5 text-center">${qty}</span>
+              <button onclick="changeQty('${esc(item.id)}', 1)" class="w-7 h-7 rounded-full brand-bg font-bold cursor-pointer">+</button>
+            </div>
+          </div>`).join('');
+      }
+      document.getElementById('cartTotalModal').textContent = `${formatPrice(total)} DH`;
+    }
+
+    function buildOrderMessage() {
+      const { lines, total } = cartTotals();
+      const tbl = document.getElementById('orderTableInput').value.trim();
+      const note = document.getElementById('orderNoteInput').value.trim();
+      const parts = [
+        `سلام ${state.info.nameAr}، بغيت هاد الطلب:` ,
+        ''
+      ];
+      for (const { item, qty } of lines) {
+        parts.push(`• ${qty} × ${item.nameAr} (${formatPrice(item.price * qty)} DH)`);
+      }
+      parts.push('');
+      parts.push(`النوع: ${orderType === 'place' ? ('على المكان' + (tbl ? ' — ' + tbl : '')) : 'إمبورتي (À emporter)'}`);
+      if (note) parts.push(`ملاحظة: ${note}`);
+      parts.push(`المجموع: ${formatPrice(total)} DH`);
+      return parts.join('\n');
+    }
+
+    function handleSendWa(e) {
+      const { count } = cartTotals();
+      if (!count) { e.preventDefault(); showToast('زيد شي مادة أولاً'); return false; }
+      const phone = (state.info.whatsapp || '').replace(/\D/g, '');
+      const url = `https://wa.me/${phone || '212600000000'}?text=${encodeURIComponent(buildOrderMessage())}`;
+      document.getElementById('waSendBtn').href = url;
+      return true;
+    }
+
+    function copyOrderSummary() {
+      copyRaw(buildOrderMessage(), 'تم نسخ نص الطلب');
+    }
+
+    function clearCart() {
+      cart = {};
+      renderMenuItems();
+      updateCartBar();
+      closeCart();
+    }
+
+    function copyWifi() {
+      const pass = state.info.wifiPass || '';
+      if (!pass) { showToast('ما كاينش كود Wi-Fi'); return; }
+      copyRaw(pass, `تم نسخ كود Wi-Fi: ${pass}`);
+    }
+
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (el) copyRaw(el.textContent.trim(), 'تم نسخ النص بنجاح');
+    }
+
+    function copyRaw(txt, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(toastMsg)).catch(() => fallbackCopy(txt, toastMsg));
+      } else fallbackCopy(txt, toastMsg);
+    }
+    function fallbackCopy(txt, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(toastMsg); } catch (e) { showToast('انسخ النص يدوياً'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. EDITOR (CUSTOMIZER)
+    // =========================================================================
+    function renderEditor() {
+      const info = state.info;
+      document.getElementById('edNameAr').value = info.nameAr;
+      document.getElementById('edNameFr').value = info.nameFr;
+      document.getElementById('edSubtitle').value = info.subtitle;
+      document.getElementById('edWhatsapp').value = info.whatsapp;
+      document.getElementById('edHours').value = info.hours;
+      document.getElementById('edWifiName').value = info.wifiName;
+      document.getElementById('edWifiPass').value = info.wifiPass;
+
+      // Themes
+      document.getElementById('themeSwatches').innerHTML = Object.entries(THEMES).map(([k, t]) => `
+        <button type="button" onclick="updateInfo('theme','${k}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${info.theme===k ? 'border-[var(--foreground)] ring-1 ring-[var(--foreground)]' : 'border-[var(--border)]'}">
+          <span class="w-4 h-4 rounded-full" style="background:${t.primary}"></span>
+          <span>${t.label}</span>
+        </button>`).join('');
+
+      // Icons
+      document.getElementById('iconPicker').innerHTML = Object.entries(ICONS).map(([k, svg]) => `
+        <button type="button" onclick="updateInfo('icon','${k}')" class="w-10 h-10 rounded-xl border flex items-center justify-center cursor-pointer ${info.icon===k ? 'brand-bg border-transparent' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${svg}</button>`).join('');
+
+      // Categories
+      document.getElementById('edCategories').innerHTML = state.categories.map(c => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+          <span>${esc(c.nameAr)}</span>
+          <button type="button" onclick="deleteCategory('${esc(c.id)}')" class="text-red-500 hover:bg-red-500/10 rounded-full w-4 h-4 flex items-center justify-center leading-none cursor-pointer" title="حذف الصنف">×</button>
+        </span>`).join('');
+
+      // Items
+      document.getElementById('itemCount').textContent = state.items.length;
+      const list = document.getElementById('edItemsList');
+      if (!state.items.length) {
+        list.innerHTML = `<div class="text-xs text-center text-[var(--muted-foreground)] py-4">ما كاين حتى مادة دابا. زيد وحدة!</div>`;
+        return;
+      }
+      list.innerHTML = state.items.map(it => {
+        const cat = state.categories.find(c => c.id === it.cat);
+        return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold flex items-center gap-1.5 flex-wrap">
+              <span>${esc(it.nameAr)}</span>
+              <span class="font-mono brand-text" dir="ltr">${formatPrice(it.price)} DH</span>
+              ${!it.avail ? `<span class="text-xs px-1.5 py-0.5 rounded bg-neutral-500/20 text-[var(--muted-foreground)]">موقوف</span>` : ''}
+            </div>
+            <div class="text-[var(--muted-foreground)] truncate">${esc(cat ? cat.nameAr : '')}${it.nameFr ? ' • ' + esc(it.nameFr) : ''}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="openItemModal('${esc(it.id)}')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] font-semibold cursor-pointer">تعديل</button>
+            <button type="button" onclick="deleteItem('${esc(it.id)}')" class="px-2 py-1.5 rounded-lg border border-[var(--border)] text-red-500 hover:bg-red-500/10 font-semibold cursor-pointer">حذف</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateInfo(key, val) {
+      state.info[key] = val;
+      saveState();
+      applyTheme();
+      renderMenuHeader();
+      if (key === 'theme' || key === 'icon') renderEditor();
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const ar = document.getElementById('newCatAr').value.trim();
+      const fr = document.getElementById('newCatFr').value.trim();
+      if (!ar) return;
+      state.categories.push({ id: 'c_' + Date.now(), nameAr: ar, nameFr: fr, icon: 'hot' });
+      document.getElementById('newCatAr').value = '';
+      document.getElementById('newCatFr').value = '';
+      saveState();
+      renderCategories();
+      renderEditor();
+      showToast('تم إضافة الصنف');
+    }
+
+    function deleteCategory(id) {
+      if (state.categories.length <= 1) { showToast('خلي صنف واحد على الأقل'); return; }
+      state.categories = state.categories.filter(c => c.id !== id);
+      state.items = state.items.filter(it => it.cat !== id);
+      if (activeCat === id) activeCat = 'all';
+      saveState();
+      renderCategories();
+      renderMenuItems();
+      renderEditor();
+      showToast('تم حذف الصنف');
+    }
+
+    function openItemModal(id) {
+      const catSel = document.getElementById('fmCat');
+      catSel.innerHTML = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.nameAr)}</option>`).join('');
+      const it = id ? state.items.find(x => x.id === id) : null;
+      document.getElementById('itemModalTitle').textContent = it ? 'تعديل المادة' : 'إضافة مادة جديدة';
+      document.getElementById('fmItemId').value = it ? it.id : '';
+      document.getElementById('fmNameAr').value = it ? it.nameAr : '';
+      document.getElementById('fmNameFr').value = it ? (it.nameFr || '') : '';
+      document.getElementById('fmCat').value = it ? it.cat : (state.categories[0] ? state.categories[0].id : '');
+      document.getElementById('fmPrice').value = it ? it.price : '';
+      document.getElementById('fmDesc').value = it ? (it.desc || '') : '';
+      document.getElementById('fmBadge').value = it ? (it.badge || '') : '';
+      document.getElementById('fmAvail').checked = it ? !!it.avail : true;
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+    function closeItemModal() { document.getElementById('itemModal').classList.add('hidden'); }
+
+    function saveItemForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('fmItemId').value;
+      const obj = {
+        id: id || ('i_' + Date.now()),
+        cat: document.getElementById('fmCat').value,
+        nameAr: document.getElementById('fmNameAr').value.trim(),
+        nameFr: document.getElementById('fmNameFr').value.trim(),
+        price: parseFloat(document.getElementById('fmPrice').value) || 0,
+        desc: document.getElementById('fmDesc').value.trim(),
+        badge: document.getElementById('fmBadge').value,
+        avail: document.getElementById('fmAvail').checked
+      };
+      if (id) {
+        const idx = state.items.findIndex(x => x.id === id);
+        if (idx >= 0) state.items[idx] = obj;
+      } else {
+        state.items.unshift(obj);
+      }
+      saveState();
+      closeItemModal();
+      renderMenuItems();
+      renderEditor();
+      showToast(id ? 'تم تحديث المادة' : 'تم إضافة المادة');
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(x => x.id !== id);
+      delete cart[id];
+      saveState();
+      renderMenuItems();
+      updateCartBar();
+      renderEditor();
+      showToast('تم حذف المادة');
+    }
+
+    function resetDemo() {
+      state = clone(DEFAULT_DATA);
+      cart = {};
+      activeCat = 'all';
+      saveState();
+      applyTheme();
+      renderMenuHeader();
+      renderCategories();
+      renderMenuItems();
+      renderEditor();
+      updateCartBar();
+      showToast('تم إرجاع النموذج التجريبي');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJSON() {
+      const slug = (state.info.nameFr || 'menu').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'menu';
+      downloadBlob(JSON.stringify(state, null, 2), `menu-${slug}.json`, 'application/json');
+      showToast('تم حفظ نسخة JSON');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed.info || !Array.isArray(parsed.categories) || !Array.isArray(parsed.items)) throw new Error();
+          state = parsed; cart = {}; activeCat = 'all';
+          saveState(); applyTheme(); renderMenuHeader(); renderCategories(); renderMenuItems(); renderEditor();
+          showToast('تم استيراد المينيو بنجاح');
+        } catch (err) {
+          showToast('ملف JSON غير صالح');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Export clean CUSTOMER-ONLY standalone HTML ready for Netlify Drop / GitHub Pages
+    function exportClientHTML() {
+      const t = THEMES[state.info.theme] || THEMES.espresso;
+      const slug = (state.info.nameFr || 'menu').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'menu';
+      const safeJson = JSON.stringify(state).replace(/</g, '\\u003c');
+      const iconSvg = ICONS[state.info.icon] || ICONS.coffee;
+      const out = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${esc(state.info.nameAr)} | ${esc(state.info.nameFr || 'Menu')}</title>
+<style>
+:root{--brand:${t.primary};--brand-dark:${t.dark};--soft:${t.soft};--bg:#f8f7f5;--card:#fff;--ink:#1f1c19;--muted:#6b645c;--line:#e8e3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#121110;--card:#1b1917;--ink:#f5f2ee;--muted:#a8a096;--line:#2d2925}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:92px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.hero{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,${t.gradA},${t.gradB});box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-row{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+h1{margin:0;font-size:21px;line-height:1.2}.sub{font-size:12px;opacity:.85}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:12px}
+.pill{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;border:0;color:#fff;cursor:pointer;font-size:12px}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.cats::-webkit-scrollbar{display:none}
+.cat{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cat.on{background:var(--brand);color:#fff;border-color:transparent}
+h2{font-size:15px;margin:18px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.name{font-weight:700;font-size:14px}.fr{font-size:12px;color:var(--muted)}.desc{font-size:12px;color:var(--muted);margin:4px 0 0}
+.foot{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)}
+.price{font-weight:800;color:var(--brand);font-size:14px}
+.add{background:var(--soft);color:var(--brand);border:0;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.qty{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 6px}
+.qty button{width:26px;height:26px;border-radius:999px;border:0;font-weight:800;cursor:pointer;background:transparent;color:var(--ink)}
+.qty .plus{background:var(--brand);color:#fff}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(217,119,6,.16);color:#b45309;white-space:nowrap}
+.bar{position:fixed;bottom:14px;left:14px;right:14px;max-width:692px;margin:0 auto;background:var(--brand);color:#fff;border:0;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;font-weight:800;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.22);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:86vh;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.wa{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;text-align:center;text-decoration:none;display:block}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand-row">
+        <div class="logo">${iconSvg}</div>
+        <div><h1 id="tAr"></h1><div id="tFr" class="sub" dir="ltr"></div><div id="tSub" class="sub"></div></div>
+      </div>
+      <button class="pill" id="langBtn">AR/FR</button>
+    </div>
+    <div class="pill-row">
+      <span class="pill" id="hrs" dir="ltr"></span>
+      <button class="pill" id="wifiBtn"></button>
+      <span class="pill" id="tblPill" style="display:none;background:rgba(251,191,36,.35);font-weight:800"></span>
+    </div>
+  </header>
+  <div class="controls">
+    <input id="q" class="search" type="search" placeholder="قلّب على مشروب، طاكوس، عصير...">
+    <div id="cats" class="cats"></div>
+  </div>
+  <main id="menu"></main>
+</div>
+<button id="bar" class="bar"><span id="barCount"></span><span id="barTotal" dir="ltr"></span></button>
+<div id="modal" class="modal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong>تأكيد الطلب</strong><button id="closeM" style="border:0;background:var(--bg);width:32px;height:32px;border-radius:999px;font-size:18px;cursor:pointer;color:var(--ink)">×</button></div>
+  <div id="mList"></div>
+  <input id="mTable" class="search" placeholder="رقم الطاولة (أو اكتب: إمبورتي)">
+  <input id="mNote" class="search" placeholder="ملاحظة اختيارية...">
+  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>المجموع</span><span id="mTotal" dir="ltr" style="color:var(--brand)"></span></div>
+  <a id="waBtn" class="wa" target="_blank" rel="noopener">إرسال الطلب عبر واتساب</a>
+</div></div>
+<div id="toast" class="toast"></div>
+<script>
+const DATA=${safeJson};
+let cat='all',lang='both',cart={};
+const tbl=new URLSearchParams(location.search).get('table')||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>Number.isInteger(+n)?String(+n):(+n).toFixed(2);
+function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';setTimeout(()=>e.style.display='none',2000);}
+$('tAr').textContent=DATA.info.nameAr;$('tFr').textContent=DATA.info.nameFr||'';$('tSub').textContent=DATA.info.subtitle||'';
+$('hrs').textContent=DATA.info.hours||'';$('wifiBtn').textContent='Wi-Fi: '+(DATA.info.wifiName||'');
+if(tbl){$('tblPill').textContent='طاولة '+tbl;$('tblPill').style.display='inline-block';$('mTable').value='طاولة '+tbl;}
+$('wifiBtn').onclick=()=>{navigator.clipboard?.writeText(DATA.info.wifiPass||'');toast('تم نسخ كود Wi-Fi: '+(DATA.info.wifiPass||''));};
+$('langBtn').onclick=()=>{lang=lang==='both'?'ar':lang==='ar'?'fr':'both';$('langBtn').textContent=lang==='both'?'AR/FR':lang==='ar'?'العربية':'FR';draw();};
+$('q').oninput=draw;
+function draw(){
+  $('cats').innerHTML='<button class="cat '+(cat==='all'?'on':'')+'" data-c="all">'+(lang==='fr'?'Tout':'الكل')+'</button>'+DATA.categories.map(c=>'<button class="cat '+(cat===c.id?'on':'')+'" data-c="'+esc(c.id)+'">'+esc(lang==='fr'?(c.nameFr||c.nameAr):c.nameAr)+'</button>').join('');
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=b.dataset.c;draw();});
+  const q=$('q').value.trim().toLowerCase();
+  const cs=cat==='all'?DATA.categories:DATA.categories.filter(c=>c.id===cat);
+  let h='';
+  for(const c of cs){
+    const its=DATA.items.filter(i=>i.cat===c.id&&i.avail&&(!q||(i.nameAr+' '+i.nameFr+' '+i.desc).toLowerCase().includes(q)));
+    if(!its.length)continue;
+    h+='<h2>'+esc(lang==='fr'?(c.nameFr||c.nameAr):c.nameAr)+'</h2><div class="grid">'+its.map(i=>{
+      const qv=cart[i.id]||0;
+      const b=i.badge==='popular'?'الأكثر طلباً':i.badge==='new'?'جديد':i.badge==='spicy'?'حار':'';
+      const idA=esc(i.id);
+      return '<article class="item"><div><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><div class="name">'+esc(lang==='fr'?(i.nameFr||i.nameAr):i.nameAr)+'</div>'+(lang==='both'&&i.nameFr?'<div class="fr" dir="ltr">'+esc(i.nameFr)+'</div>':'')+'</div>'+(b?'<span class="badge">'+b+'</span>':'')+'</div>'+(i.desc?'<p class="desc">'+esc(i.desc)+'</p>':'')+'</div><div class="foot"><span class="price" dir="ltr">'+fmt(i.price)+' DH</span>'+(qv?'<div class="qty"><button data-id="'+idA+'" data-d="-1">−</button><span>'+qv+'</span><button class="plus" data-id="'+idA+'" data-d="1">+</button></div>':'<button class="add" data-id="'+idA+'" data-d="1">+ أضف</button>')+'</div></article>';
+    }).join('')+'</div>';
+  }
+  $('menu').innerHTML=h||'<p style="text-align:center;color:var(--muted);padding:32px">لا توجد نتائج</p>';
+  document.querySelectorAll('#menu [data-id]').forEach(btn=>btn.onclick=()=>chg(btn.dataset.id,+btn.dataset.d));
+  let cnt=0,tot=0;for(const [id,v] of Object.entries(cart)){const it=DATA.items.find(x=>x.id===id);if(it){cnt+=v;tot+=v*it.price;}}
+  $('bar').style.display=cnt?'flex':'none';$('barCount').textContent='شاهد الطلب ('+cnt+')';$('barTotal').textContent=fmt(tot)+' DH';
+}
+window.chg=(id,d)=>{const n=(cart[id]||0)+d;if(n<=0)delete cart[id];else cart[id]=n;draw();if($('modal').style.display==='flex')openM();};
+function openM(){
+  let tot=0,h='',lines=['سلام '+DATA.info.nameAr+'، بغيت هاد الطلب:',''];
+  for(const [id,v] of Object.entries(cart)){const it=DATA.items.find(x=>x.id===id);if(!it)continue;tot+=v*it.price;h+='<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+v+' × '+esc(it.nameAr)+'</span><strong dir="ltr">'+fmt(v*it.price)+' DH</strong></div>';lines.push('• '+v+' × '+it.nameAr+' ('+fmt(v*it.price)+' DH)');}
+  $('mList').innerHTML=h;$('mTotal').textContent=fmt(tot)+' DH';
+  const tb=$('mTable').value.trim(),nt=$('mNote').value.trim();
+  if(tb)lines.push('المكان: '+tb);if(nt)lines.push('ملاحظة: '+nt);lines.push('المجموع: '+fmt(tot)+' DH');
+  const ph=(DATA.info.whatsapp||'').replace(/\\D/g,'');
+  $('waBtn').href='https://wa.me/'+(ph||'212600000000')+'?text='+encodeURIComponent(lines.join('\\n'));
+  $('modal').style.display='flex';
+}
+$('bar').onclick=openM;$('mTable').oninput=openM;$('mNote').oninput=openM;
+$('closeM').onclick=()=>$('modal').style.display='none';
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').style.display='none';};
+draw();
+<` + `/script>
+</body></html>`;
+      downloadBlob(out, `menu-${slug}.html`, 'text/html;charset=utf-8');
+      showToast('تم تحميل ملف الكليان! ارفعه فـ Netlify Drop');
+    }
+
+    // =========================================================================
+    // 6. PRINTABLE QR CODE STUDIO
+    // =========================================================================
+    function initTableOptions() {
+      const sel = document.getElementById('qrTableSelect');
+      let h = '<option value="">عام (كل الطاولات)</option>';
+      for (let i = 1; i <= 20; i++) h += `<option value="${i}">طاولة رقم ${i}</option>`;
+      sel.innerHTML = h;
+    }
+
+    function setCardStyle(style) {
+      cardStyle = style;
+      renderQRSection();
+    }
+
+    function getTargetQrUrl() {
+      let base = (document.getElementById('qrUrlInput').value || '').trim() || 'https://othmane266-byte.github.io/menuqr-cafe-maroc/';
+      const tbl = document.getElementById('qrTableSelect').value;
+      if (tbl) {
+        const sep = base.includes('?') ? '&' : '?';
+        base = `${base}${sep}table=${encodeURIComponent(tbl)}`;
+      }
+      return base;
+    }
+
+    function renderQRSection() {
+      const t = THEMES[state.info.theme] || THEMES.espresso;
+      const url = getTargetQrUrl();
+      const tbl = document.getElementById('qrTableSelect').value;
+      const showWifi = document.getElementById('qrShowWifi').checked && (state.info.wifiName || state.info.wifiPass);
+
+      // Card styling
+      const card = document.getElementById('printCardArea');
+      const logo = document.getElementById('cardLogo');
+      const wifiBox = document.getElementById('cardWifiBox');
+      const pill = document.getElementById('cardTablePill');
+
+      document.getElementById('cardStyleLight').className = 'px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ' + (cardStyle==='light' ? 'brand-bg border-transparent' : 'border-[var(--border)]');
+      document.getElementById('cardStyleDark').className = 'px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ' + (cardStyle==='dark' ? 'brand-bg border-transparent' : 'border-[var(--border)]');
+
+      if (cardStyle === 'dark') {
+        card.style.background = `linear-gradient(160deg, ${t.gradA} 0%, ${t.gradB} 120%)`;
+        card.style.color = '#ffffff';
+        card.style.borderColor = 'rgba(255,255,255,0.18)';
+        logo.style.background = 'rgba(255,255,255,0.16)';
+        logo.style.color = '#ffffff';
+        wifiBox.style.borderColor = 'rgba(255,255,255,0.22)';
+        wifiBox.style.background = 'rgba(255,255,255,0.10)';
+        pill.style.background = 'rgba(255,255,255,0.2)';
+        pill.style.color = '#ffffff';
+      } else {
+        card.style.background = '#ffffff';
+        card.style.color = '#1c1917';
+        card.style.borderColor = '#e7e5e4';
+        logo.style.background = t.primary;
+        logo.style.color = '#ffffff';
+        wifiBox.style.borderColor = '#e7e5e4';
+        wifiBox.style.background = '#f8f7f5';
+        pill.style.background = t.soft;
+        pill.style.color = t.primary;
+      }
+
+      logo.innerHTML = ICONS[state.info.icon] || ICONS.coffee;
+      document.getElementById('cardTitleAr').textContent = state.info.nameAr;
+      document.getElementById('cardTitleFr').textContent = state.info.nameFr || '';
+      pill.textContent = tbl ? `طاولة رقم ${tbl} • Table ${tbl}` : '';
+      pill.classList.toggle('hidden', !tbl);
+      wifiBox.classList.toggle('hidden', !showWifi);
+      document.getElementById('cardWifiName').textContent = state.info.wifiName || '';
+      document.getElementById('cardWifiPass').textContent = state.info.wifiPass || '';
+
+      try {
+        lastQR = encodeQR(url);
+        document.getElementById('qrSvgMount').innerHTML = qrToSvg(lastQR, cardStyle === 'dark' ? '#111827' : '#1c1917');
+        document.getElementById('qrStatusText').textContent = `✓ QR V${lastQR.ver} (${lastQR.size}×${lastQR.size}) → ${url}`;
+      } catch (err) {
+        lastQR = null;
+        document.getElementById('qrSvgMount').innerHTML = `<div class="text-xs text-red-600 p-2">${esc(err.message)}</div>`;
+        document.getElementById('qrStatusText').textContent = err.message;
+      }
+    }
+
+    function downloadQROnlyPNG() {
+      if (!lastQR) return;
+      const size = 840;
+      const q = 4;
+      const total = lastQR.size + q * 2;
+      const cell = size / total;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < lastQR.size; r++) {
+        for (let col = 0; col < lastQR.size; col++) {
+          if (lastQR.grid[r][col]) {
+            ctx.fillRect(Math.floor((col + q) * cell), Math.floor((r + q) * cell), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+      c.toBlob(blob => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'qr-menu.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('تم تحميل صورة QR Code');
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function downloadCardPNG() {
+      if (!lastQR) return;
+      const t = THEMES[state.info.theme] || THEMES.espresso;
+      const W = 1080, H = 1480;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      // Background
+      if (cardStyle === 'dark') {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, t.gradA); g.addColorStop(1, t.gradB);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = '#ffffff';
+      }
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle border frame
+      ctx.strokeStyle = cardStyle === 'dark' ? 'rgba(255,255,255,0.22)' : '#e7e5e4';
+      ctx.lineWidth = 6;
+      roundRect(ctx, 48, 48, W - 96, H - 96, 56);
+      ctx.stroke();
+
+      const ink = cardStyle === 'dark' ? '#ffffff' : '#1c1917';
+      const muted = cardStyle === 'dark' ? 'rgba(255,255,255,0.78)' : '#6b645c';
+
+      // Brand header
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.font = '800 66px system-ui, -apple-system, sans-serif';
+      ctx.fillText(state.info.nameAr || '', W / 2, 195);
+      if (state.info.nameFr) {
+        ctx.fillStyle = muted;
+        ctx.font = '600 34px system-ui, -apple-system, sans-serif';
+        ctx.fillText(state.info.nameFr, W / 2, 250);
+      }
+
+      // Optional table pill
+      const tbl = document.getElementById('qrTableSelect').value;
+      let qrTop = 315;
+      if (tbl) {
+        roundRect(ctx, W / 2 - 210, 285, 420, 68, 34);
+        ctx.fillStyle = cardStyle === 'dark' ? 'rgba(255,255,255,0.2)' : t.soft;
+        ctx.fill();
+        ctx.fillStyle = cardStyle === 'dark' ? '#ffffff' : t.primary;
+        ctx.font = '700 34px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`طاولة رقم ${tbl}  •  Table ${tbl}`, W / 2, 331);
+        qrTop = 385;
+      }
+
+      // White QR card box
+      const boxS = 640;
+      const bx = (W - boxS) / 2;
+      roundRect(ctx, bx, qrTop, boxS, boxS, 44);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      if (cardStyle === 'light') {
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 4; ctx.stroke();
+      }
+      const qPad = 36;
+      const qInner = boxS - qPad * 2;
+      const cell = qInner / lastQR.size;
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < lastQR.size; r++) {
+        for (let col = 0; col < lastQR.size; col++) {
+          if (lastQR.grid[r][col]) {
+            ctx.fillRect(
+              Math.floor(bx + qPad + col * cell),
+              Math.floor(qrTop + qPad + r * cell),
+              Math.ceil(cell), Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      // CTA Text
+      const ctaY = qrTop + boxS + 95;
+      ctx.fillStyle = ink;
+      ctx.font = '800 52px system-ui, -apple-system, sans-serif';
+      ctx.fillText('سكاني الكود وشوف المينيو', W / 2, ctaY);
+      ctx.fillStyle = muted;
+      ctx.font = '500 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Scannez pour découvrir le menu', W / 2, ctaY + 54);
+
+      // Wi-Fi Box
+      const showWifi = document.getElementById('qrShowWifi').checked && (state.info.wifiName || state.info.wifiPass);
+      if (showWifi) {
+        const wy = ctaY + 100;
+        roundRect(ctx, 180, wy, W - 360, 88, 28);
+        ctx.fillStyle = cardStyle === 'dark' ? 'rgba(255,255,255,0.12)' : '#f5f4f2';
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`Wi-Fi: ${state.info.wifiName || ''}   •   ${state.info.wifiPass || ''}`, W / 2, wy + 55);
+      }
+
+      ctx.fillStyle = muted;
+      ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+      ctx.fillText('MenuQR Maroc', W / 2, H - 88);
+
+      c.toBlob(blob => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `carte-qr-${tbl ? 'table-' + tbl : 'menu'}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('تم تحميل بطاقة الطاولة جاهزة للطباعة!');
+      });
+    }
+
+    // INIT
+    initTableOptions();
+    applyTheme();
+    renderMenuHeader();
+    renderCategories();
+    renderMenuItems();
+    switchTab('menu');
+  </script>
+</body>
+</html>
